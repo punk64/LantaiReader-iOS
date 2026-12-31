@@ -1,0 +1,4 @@
+module CArchive [system] {
+    header "Bridge.h"
+    export *
+}

@@ -1,0 +1,38 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ objectVersion = 77;
+ objects = {
+ 000000000000000000004737 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/Samples.swift; sourceTree = "<group>"; };
+ 000000000000000000005039 = {isa = PBXBuildFile; fileRef = 000000000000000000004737; };
+ 000000000000000000004736 = {isa = PBXFileSystemSynchronizedRootGroup; path = UITests; sourceTree = "<group>"; };
+ 000000000000000000005033 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = LantaiUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+ AAA000000000000000000003 = {isa = PBXNativeTarget; buildConfigurationList = 000000000000000000004334; buildPhases = (000000000000000000005333); dependencies = (000000000000000000004431); fileSystemSynchronizedGroups = (000000000000000000004736); name = LantaiUITests; productName = LantaiUITests; productReference = 000000000000000000005033; productType = "com.apple.product-type.bundle.ui-testing"; };
+ 000000000000000000005333 = {isa = PBXSourcesBuildPhase; files = (000000000000000000005039); };
+ 000000000000000000004334 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000004237,000000000000000000004238); defaultConfigurationName = Release; };
+ 000000000000000000004237 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = local.lantai.reader.uitests; TEST_TARGET_NAME = Lantai; SWIFT_ACTIVE_COMPILATION_CONDITIONS = UI_FIXTURES; }; };
+ 000000000000000000004238 = {isa = XCBuildConfiguration; name = Release; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = local.lantai.reader.uitests; TEST_TARGET_NAME = Lantai; SWIFT_ACTIVE_COMPILATION_CONDITIONS = UI_FIXTURES; }; };
+ 000000000000000000004131 = {isa = PBXProject; attributes = {LastUpgradeCheck = 1600;}; buildConfigurationList = 000000000000000000004331; compatibilityVersion = "Xcode 16.0"; developmentRegion = zh-Hans; knownRegions = (Base,"zh-Hans",en,ja); mainGroup = 000000000000000000004731; productRefGroup = 000000000000000000004732; projectDirPath = ""; targets = (AAA000000000000000000001,AAA000000000000000000002,AAA000000000000000000003); };
+ 000000000000000000004731 = {isa = PBXGroup; children = (000000000000000000004733,000000000000000000004734,000000000000000000004735,000000000000000000004736,000000000000000000004737,000000000000000000004732); sourceTree = "<group>"; };
+ 000000000000000000004732 = {isa = PBXGroup; children = (000000000000000000005031,000000000000000000005032,000000000000000000005033); name = Products; sourceTree = "<group>"; };
+ 000000000000000000004733 = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+ 000000000000000000004734 = {isa = PBXFileSystemSynchronizedRootGroup; path = Core; sourceTree = "<group>"; };
+ 000000000000000000004735 = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+ 000000000000000000005031 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Lantai.app; sourceTree = BUILT_PRODUCTS_DIR; };
+ 000000000000000000005032 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = LantaiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+ AAA000000000000000000001 = {isa = PBXNativeTarget; buildConfigurationList = 000000000000000000004332; buildPhases = (000000000000000000005331,000000000000000000005231); dependencies = (); fileSystemSynchronizedGroups = (000000000000000000004733,000000000000000000004734); name = Lantai; productName = Lantai; productReference = 000000000000000000005031; productType = "com.apple.product-type.application"; };
+ AAA000000000000000000002 = {isa = PBXNativeTarget; buildConfigurationList = 000000000000000000004333; buildPhases = (000000000000000000005332); dependencies = (000000000000000000004431); fileSystemSynchronizedGroups = (000000000000000000004735); name = LantaiTests; productName = LantaiTests; productReference = 000000000000000000005032; productType = "com.apple.product-type.bundle.unit-test"; };
+ 000000000000000000004431 = {isa = PBXTargetDependency; target = AAA000000000000000000001; };
+ 000000000000000000005331 = {isa = PBXSourcesBuildPhase; files = (); };
+ 000000000000000000005332 = {isa = PBXSourcesBuildPhase; files = (); };
+ 000000000000000000005231 = {isa = PBXResourcesBuildPhase; files = (); };
+ 000000000000000000004331 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000004231,000000000000000000004232); defaultConfigurationName = Release; };
+ 000000000000000000004332 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000004233,000000000000000000004234); defaultConfigurationName = Release; };
+ 000000000000000000004333 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000004235,000000000000000000004236); defaultConfigurationName = Release; };
+ 000000000000000000004231 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SDKROOT = iphoneos; SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Dependencies/CArchive"; OTHER_LDFLAGS = ("$(inherited)", "$(SRCROOT)/.build/archive/$(PLATFORM_NAME)/a/libarchive/libarchive.a", "$(SRCROOT)/.build/archive/$(PLATFORM_NAME)/x/liblzma.a", "-lz", "-lbz2", "-liconv"); IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; ENABLE_TESTABILITY = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; };
+ 000000000000000000004232 = {isa = XCBuildConfiguration; name = Release; buildSettings = {SDKROOT = iphoneos; SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Dependencies/CArchive"; OTHER_LDFLAGS = ("$(inherited)", "$(SRCROOT)/.build/archive/$(PLATFORM_NAME)/a/libarchive/libarchive.a", "$(SRCROOT)/.build/archive/$(PLATFORM_NAME)/x/liblzma.a", "-lz", "-lbz2", "-liconv"); IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; }; };
+ 000000000000000000004233 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; INFOPLIST_FILE = Config/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = local.lantai.reader; }; };
+ 000000000000000000004234 = {isa = XCBuildConfiguration; name = Release; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; INFOPLIST_FILE = Config/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = local.lantai.reader; }; };
+ 000000000000000000004235 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = local.lantai.reader.tests; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lantai.app/Lantai"; BUNDLE_LOADER = "$(TEST_HOST)"; }; };
+ 000000000000000000004236 = {isa = XCBuildConfiguration; name = Release; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = local.lantai.reader.tests; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lantai.app/Lantai"; BUNDLE_LOADER = "$(TEST_HOST)"; }; };
+ }; rootObject = 000000000000000000004131; }

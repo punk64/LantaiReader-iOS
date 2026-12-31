@@ -1,0 +1,33 @@
+# Build outputs & package caches
+.build/
+.swiftpm/
+DerivedData/
+build/
+*.xcarchive
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+Lantai.xcodeproj/project.xcworkspace/xcuserdata/
+Lantai.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+
+# Signing & local config
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+ExportOptions*.plist
+Config/Local.xcconfig
+
+# Python & local artifacts
+__pycache__/
+*.pyc
+outputs/
+*.log
+.DS_Store

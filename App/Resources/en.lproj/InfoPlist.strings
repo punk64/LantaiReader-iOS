@@ -1,0 +1,3 @@
+CFBundleDisplayName = "Lantai Reader";
+NSLocalNetworkUsageDescription = "Find HTTPS services and connect to your local library to read and sync books.";
+NSPhotoLibraryAddUsageDescription = "Save the selected book cover to Photos.";

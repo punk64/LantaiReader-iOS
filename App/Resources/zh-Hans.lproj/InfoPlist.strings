@@ -1,0 +1,3 @@
+CFBundleDisplayName = "兰台阅读";
+NSLocalNetworkUsageDescription = "发现 HTTPS 服务并连接你指定的局域网兰台服务器，获取书籍并同步阅读进度。";
+NSPhotoLibraryAddUsageDescription = "将你选择的书籍封面保存到相册。";

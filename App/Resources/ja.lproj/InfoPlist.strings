@@ -1,0 +1,3 @@
+CFBundleDisplayName = "蘭台リーダー";
+NSLocalNetworkUsageDescription = "HTTPS サービスを検出し、指定した LAN サーバーで読書と同期を行います。";
+NSPhotoLibraryAddUsageDescription = "選択した本の表紙を写真に保存します。";
