@@ -10,35 +10,61 @@ struct CoverPreview: View {
     @State private var saving = false
 
     var body: some View {
-        VStack(spacing: 16) {
-            HStack {
-                Button(tr("关闭")) { dismiss() }
-                Spacer()
-                Button(tr("保存封面")) {
-                    guard let image, !saving else { return }
-                    saving = true
-                    Task { await save(image) }
-                }.disabled(image == nil || saving)
+        NavigationStack {
+            VStack(spacing: 16) {
+                if !message.isEmpty {
+                    Text(message)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(message == tr("已保存") ? Color.gold : .secondary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.panel, in: Capsule())
+                        .overlay(Capsule().stroke(Color.secondary.opacity(0.22)))
+                }
+                Spacer(minLength: 0)
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.secondary.opacity(0.2)))
+                        .shadow(color: .black.opacity(0.24), radius: 12, y: 6)
+                } else if message.isEmpty {
+                    ProgressView()
+                        .tint(Color.gold)
+                }
+                Spacer(minLength: 0)
             }
-            if !message.isEmpty {
-                Text(message)
+            .padding(20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.paper)
+            .navigationTitle(card.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(tr("关闭")) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(tr("保存封面")) {
+                        guard let image, !saving else { return }
+                        saving = true
+                        Task { await save(image) }
+                    }
+                    .foregroundStyle(image == nil || saving ? .secondary : Color.gold)
+                    .disabled(image == nil || saving)
+                }
             }
-            if let image {
-                Image(uiImage: image).resizable().scaledToFit()
-            } else if message.isEmpty {
-                ProgressView()
-            }
-            Spacer()
-        }.padding().task(id: card.id) {
-            image = nil
-            message = ""
-            do {
-                guard card.safe, !account.offline else { throw Failure.invalid }
-                let data = try await account.session.request("api/v1/books/\(card.id)/thumbnail")
-                guard let cover = UIImage(data: data) else { throw Failure.invalid }
-                image = cover
-            } catch {
-                message = error.localizedDescription
+            .task(id: card.id) {
+                image = nil
+                message = ""
+                do {
+                    guard card.safe, !account.offline else { throw Failure.invalid }
+                    let data = try await account.session.request("api/v1/books/\(card.id)/thumbnail")
+                    guard let cover = UIImage(data: data) else { throw Failure.invalid }
+                    image = cover
+                } catch {
+                    message = error.localizedDescription
+                }
             }
         }
     }

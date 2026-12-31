@@ -502,7 +502,7 @@ struct SpeechBar: View {
                                             HStack {
                                                 Text(tr("定时"))
                                                     .font(.subheadline)
-                                                    .foregroundStyle(.primary)
+                                                    .foregroundStyle(Color(uiColor: .label))
                                                 Spacer()
                                                 Image(systemName: "chevron.up.chevron.down")
                                                     .font(.caption2)

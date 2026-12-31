@@ -48,6 +48,7 @@ struct SelectionPalette: View {
             }
             .font(.callout).padding(10)
             .background(Color.panel, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.gold.opacity(0.32)))
             .shadow(radius: 5)
             .position(x: area.size.width / 2, y: bounds.center(in: area.size.height, height: height, clearance: editMenuClearance))
         }

@@ -268,6 +268,9 @@ final class ReaderWeb: NSObject, WKURLSchemeHandler, WKScriptMessageHandlerWithR
                     viewportWidth=innerWidth;
                     landingLocked=navigator.maxTouchPoints>0;
                     restore();
+                    if(pendingLanding && pendingLanding.chapter===currentChapter) {
+                        pendingLanding={...pendingLanding,y:distance()};
+                    }
                 });
                 // WKWebView can reset scrollY after adding a preceding chapter during navigation.
                 // Until the first interaction keep the requested chapter at the reading edge.
@@ -350,12 +353,12 @@ final class ReaderWeb: NSObject, WKURLSchemeHandler, WKScriptMessageHandlerWithR
             }
     }
 
-    func makeView() -> WKWebView {
+    func makeView(frame: CGRect = CGRect(x: 0, y: 0, width: 390, height: 844)) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.setURLSchemeHandler(self, forURLScheme: "lantai-reader")
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "reader")
-        let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 844), configuration: config)
+        let view = WKWebView(frame: frame, configuration: config)
         web = view
         view.navigationDelegate = self
         view.load(URLRequest(url: url))

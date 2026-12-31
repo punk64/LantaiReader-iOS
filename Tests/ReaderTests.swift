@@ -2231,26 +2231,31 @@ extension ReaderTests {
     func testReviewOfflineOverlayAndUnsentCopy() async throws {
         let disk = try store()
         let session = try await login()
-        let sync = ProgressSync(book: book, store: disk, session: session)
-        try sync.record(2,0.5)
-        let shown = try disk.offlineCard(book)
-        XCTAssertEqual(shown.page,2)
-        XCTAssertEqual(shown.unsynced,true)
+        defer { session.close() }
+        var versioned = book
+        versioned.version = "v1"
+        let sync = ProgressSync(book: versioned, store: disk, session: session)
+        try sync.record(2, 0.5)
+        let shown = try disk.offlineCard(versioned)
+        XCTAssertEqual(shown.page, 2)
+        XCTAssertEqual(shown.unsynced, true)
         XCTAssertFalse(shown.completed == true)
-        let original = try JSONDecoder().decode(Annotation.self,from:Data(markJSON.utf8))
-        var edit = NoteChange(original:original,note:"仅本机")
-        try disk.stage(edit,for:book)
-        Mock.route = { _ in Reply(200,"[]") }
+        let original = try JSONDecoder().decode(Annotation.self, from: Data(markJSON.utf8))
+        var edit = NoteChange(original: original, note: "仅本机")
+        try disk.stage(edit, for: versioned)
+        Mock.route = { _ in Reply(200, "[]") }
         do {
-            _ = try await session.changeNote(edit,book:book,store:disk)
+            _ = try await session.changeNote(edit, book: versioned, store: disk)
             XCTFail()
-        } catch { XCTAssertEqual(error as? Failure,.uncertain) }
-        try disk.resolveUnsent(edit,book:book,keep:true)
-        XCTAssertNil(try disk.change(book))
-        XCTAssertEqual(try disk.preservedChanges(book).first?.note,"仅本机")
+        } catch {
+            XCTAssertEqual(error as? Failure, .uncertain)
+        }
+        try disk.resolveUnsent(edit, book: versioned, keep: true)
+        XCTAssertNil(try disk.change(versioned))
+        XCTAssertEqual(try disk.preservedChanges(versioned).first?.note, "仅本机")
         edit.attempted = true
-        try disk.stage(edit,for:book)
-        XCTAssertThrowsError(try disk.resolveUnsent(edit,book:book,keep:false))
+        try disk.stage(edit, for: versioned)
+        XCTAssertThrowsError(try disk.resolveUnsent(edit, book: versioned, keep: false))
     }
 
     func testReviewSeriesAcrossPages() async throws {
@@ -2518,15 +2523,50 @@ extension ReaderTests {
     }
 
     func testAuditConflictOverlay() async throws {
+        let session = try await login()
+        defer { session.close() }
         let disk = try store()
-        let local = book.point(2, 0.5, device: "local")
-        let remote = book.point(1, 0.25, device: "remote")
-        try disk.put("progress/" + book.id, ReadingState(pending: local, remote: remote, conflict: true))
-        let shown = try disk.offlineCard(book)
+        var versioned = book
+        versioned.version = "v1"
+        let local = versioned.point(2, 0.5, device: "local")
+        let remote = versioned.point(1, 0.25, device: "remote")
+        try disk.put("progress/" + versioned.id, ReadingState(pending: local, remote: remote, conflict: true))
+        XCTAssertNil(try disk.offlineCard(versioned).page)
+
+        try disk.removeValue("progress/" + versioned.id)
+        let sync = ProgressSync(book: versioned, store: disk, session: session)
+        try sync.record(2, 0.5)
+        let encodedRemote = try JSONEncoder().encode(remote)
+        var putCount = 0
+        Mock.route = { request in
+            if let reply = Self.stream(request) { return reply }
+            if request.url?.lastPathComponent == "progression" {
+                if request.httpMethod == "PUT" {
+                    putCount += 1
+                    return Reply(409)
+                }
+                if putCount == 0 {
+                    return Reply(204)
+                }
+                var reply = Reply(200)
+                reply.data = encodedRemote
+                return reply
+            }
+            return Reply(
+                200,
+                #"{"id":"b","media":{"pagesCount":2,"mediaProfile":"TXT"},"metadata":{"title":"样书"},"fileHash":"v1"}"#
+            )
+        }
+        let synced = try await sync.sync()
+        XCTAssertEqual(putCount, 1)
+        XCTAssertTrue(synced.conflict)
+        XCTAssertEqual(synced.remote, remote)
+
+        let shown = try disk.offlineCard(versioned)
         XCTAssertEqual(shown.page, 2)
         XCTAssertEqual(shown.unsynced, true)
         XCTAssertEqual(shown.positionConflict, true)
-        XCTAssertNil(book.card.page)
+        XCTAssertNil(versioned.card.page)
     }
 }
 

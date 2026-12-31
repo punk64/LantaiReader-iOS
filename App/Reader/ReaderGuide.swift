@@ -118,35 +118,95 @@ struct GuidePanel: View {
         Group {
             switch step {
             case .filter, .chapters, .closeContents:
-                VStack {
-                    HStack {
-                        TextField(tr("搜索目录"), text: $query).textFieldStyle(.roundedBorder)
-                            .guideFocus(step == .filter)
-                        Button(tr("关闭"), action: close).guideFocus(step == .closeContents)
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "magnifyingglass")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            TextField(tr("搜索目录"), text: $query)
+                                .font(.subheadline)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(Color.paper, in: RoundedRectangle(cornerRadius: 10))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.22)))
+                        .guideFocus(step == .filter)
+
+                        Button(action: close) {
+                            Text(tr("关闭"))
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(Color.gold)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .background(Color.paper, in: RoundedRectangle(cornerRadius: 9))
+                                .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.gold.opacity(0.35)))
+                        }
+                        .buttonStyle(.plain)
+                        .guideFocus(step == .closeContents)
                     }
                     ScrollViewReader { proxy in
-                        ScrollView(.horizontal) {
-                            LazyHStack {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            LazyHStack(spacing: 6) {
                                 ForEach(labels.indices.filter {
                                     query.isEmpty || labels[$0].localizedCaseInsensitiveContains(query)
                                 }, id: \.self) { index in
-                                    Button(labels[index]) { jump(index + 1) }
-                                        .foregroundStyle(page == index + 1 ? Color.gold : Color.primary)
-                                        .id(index + 1)
+                                    let current = page == index + 1
+                                    Button {
+                                        jump(index + 1)
+                                    } label: {
+                                        Text(labels[index])
+                                            .font(.caption.weight(current ? .semibold : .regular))
+                                            .foregroundStyle(current ? Color.gold : .primary)
+                                            .padding(.horizontal, 10)
+                                            .padding(.vertical, 6)
+                                            .background(
+                                                current ? Color.gold.opacity(0.14) : Color.paper,
+                                                in: RoundedRectangle(cornerRadius: 9)
+                                            )
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 9).stroke(
+                                                    current ? Color.gold.opacity(0.45) : Color.secondary.opacity(0.2)
+                                                )
+                                            )
+                                    }
+                                    .buttonStyle(.plain)
+                                    .id(index + 1)
                                 }
                             }
-                        }.frame(height: 40).onAppear { proxy.scrollTo(page, anchor: .center) }
-                    }.guideFocus(step == .chapters)
+                        }
+                        .frame(height: 36)
+                        .onAppear { proxy.scrollTo(page, anchor: .center) }
+                    }
+                    .guideFocus(step == .chapters)
                 }
             case .categories:
-                ScrollView(.horizontal) {
-                    HStack {
-                        if bookmarks.isEmpty { Text(tr("暂无可显示的标注")) }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        if bookmarks.isEmpty {
+                            Text(tr("暂无可显示的标注"))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         ForEach(bookmarks, id: \.self) { n in
-                            Button(tr("第 # 项 · #%", n, 100 * n / max(1, count))) { jump(n) }
+                            Button {
+                                jump(n)
+                            } label: {
+                                Text(tr("第 # 项 · #%", n, 100 * n / max(1, count)))
+                                    .font(.caption)
+                                    .foregroundStyle(Color.gold)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(Color.paper, in: RoundedRectangle(cornerRadius: 9))
+                                    .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.gold.opacity(0.35)))
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
-                }.guideFocus(true)
+                }
+                .guideFocus(true)
             case .theme:
                 HarmonySegment(
                     labels: [tr("随系统"), tr("白纸"), tr("豆绿"), tr("夜间")],
@@ -177,7 +237,17 @@ struct GuidePanel: View {
             case .awake:
                 Toggle(tr("屏幕常亮"), isOn: $options.awake).tint(Color.gold).guideFocus(true)
             case .replay:
-                Button(tr("重看引导"), action: reset).guideFocus(true)
+                Button(action: reset) {
+                    Text(tr("重看引导"))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(Color.gold)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(Color.gold.opacity(0.14), in: RoundedRectangle(cornerRadius: 9))
+                        .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.gold.opacity(0.35)))
+                }
+                .buttonStyle(.plain)
+                .guideFocus(true)
             case .slider:
                 if count > 1 {
                     HStack {

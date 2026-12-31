@@ -272,9 +272,8 @@ extension ChapterWindowTests {
                 fresh.neighbor = { _ in sample(2) }
                 var incidentalWrites = 0
                 fresh.onScroll = { _ in incidentalWrites += 1 }
-                let copy = fresh.makeView()
+                let copy = fresh.makeView(frame: CGRect(x: 0, y: 0, width: width, height: height))
                 defer { fresh.close() }
-                copy.frame = CGRect(x: 0, y: 0, width: width, height: height)
                 try await wait(copy, for: "document.querySelectorAll('main').length===2 && pendingLanding===null")
                 let restored = try await copy.evaluateJavaScript("capture()")
                 let actual = try XCTUnwrap(restored as? Int)

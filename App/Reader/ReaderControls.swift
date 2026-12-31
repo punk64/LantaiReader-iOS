@@ -325,42 +325,141 @@ struct TextSearch: View {
     @State private var key = UUID()
 
     var body: some View {
-        VStack {
-            HStack {
-                TextField(tr("搜索正文"), text: $query).textFieldStyle(.roundedBorder).onSubmit(search)
-                    .accessibilityIdentifier("reader.search.query")
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    TextField(tr("搜索正文"), text: $query)
+                        .font(.subheadline)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .onSubmit(search)
+                        .accessibilityIdentifier("reader.search.query")
+                    if !query.isEmpty {
+                        Button {
+                            query = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(tr("取消"))
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(Color.paper, in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.22)))
+
                 if busy {
-                    Button(tr("取消")) { cancel() }
+                    Button {
+                        cancel()
+                    } label: {
+                        Text(tr("取消"))
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.primary)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(Color.paper, in: RoundedRectangle(cornerRadius: 9))
+                            .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.secondary.opacity(0.24)))
+                    }
+                    .buttonStyle(.plain)
                 } else {
-                    Button(tr("查找下一个"), action: search).disabled(query.isEmpty)
-                    Menu(tr("跨章")) {
+                    Button(action: search) {
+                        Text(tr("查找下一个"))
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(query.isEmpty ? .secondary : Color.gold)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(
+                                query.isEmpty ? Color.paper : Color.gold.opacity(0.14),
+                                in: RoundedRectangle(cornerRadius: 9)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 9).stroke(
+                                    query.isEmpty ? Color.secondary.opacity(0.22) : Color.gold.opacity(0.4)
+                                )
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(query.isEmpty)
+
+                    Menu {
                         Button(tr("查找下一个")) { otherChapter() }
                         Button(tr("全书搜索")) { otherChapter(all: true) }
-                    }.disabled(query.isEmpty)
+                    } label: {
+                        Text(tr("跨章"))
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(query.isEmpty ? .secondary : Color(uiColor: .label))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(Color.paper, in: RoundedRectangle(cornerRadius: 9))
+                            .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.secondary.opacity(0.24)))
+                    }
+                    .disabled(query.isEmpty)
                 }
             }
             if busy {
                 ProgressView(value: Double(searched), total: Double(max(1, count)))
+                    .tint(Color.gold)
             }
             if !matches.isEmpty {
                 ScrollView {
-                    LazyVStack(alignment: .leading) {
+                    LazyVStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(matches.enumerated()), id: \.offset) { _, hit in
                             Button {
                                 cancel()
                                 jump(hit)
                             } label: {
-                                Text("\(hit.id) · " + hit.excerpt).lineLimit(2).font(.caption)
+                                HStack(alignment: .top, spacing: 8) {
+                                    Text("\(hit.id)")
+                                        .font(.caption.weight(.semibold).monospacedDigit())
+                                        .foregroundStyle(Color.gold)
+                                    Text(hit.excerpt)
+                                        .font(.caption)
+                                        .foregroundStyle(Color(uiColor: .label))
+                                        .lineLimit(2)
+                                        .multilineTextAlignment(.leading)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 8)
+                                .background(Color.paper, in: RoundedRectangle(cornerRadius: 10))
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.18)))
                             }
+                            .buttonStyle(.plain)
                         }
                     }
-                }.frame(maxHeight: 132)
+                }
+                .frame(maxHeight: 140)
             }
             if !busy, let continuation {
-                Button(tr("下一页")) { otherChapter(all: true, after: continuation) }
+                Button {
+                    otherChapter(all: true, after: continuation)
+                } label: {
+                    Text(tr("下一页"))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(Color.gold)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.paper, in: RoundedRectangle(cornerRadius: 9))
+                        .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.gold.opacity(0.35)))
+                }
+                .buttonStyle(.plain)
             }
-            if !message.isEmpty { Text(message).font(.caption) }
-        }.padding(.horizontal)
+            if !message.isEmpty {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(12)
+        .background(Color.panel, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.secondary.opacity(0.18)))
+        .padding(.horizontal, 12)
             .onChange(of: query) { cancel() }
             .onChange(of: page) { cancel() }
             .onChange(of: ObjectIdentifier(host)) { cancel() }
@@ -510,22 +609,49 @@ struct ComicCanvas: View {
             }
         }.clipped().contrast(layout.color ? 1.15 : 1).saturation(layout.color ? 1.18 : 1)
             .sheet(isPresented: $previews) {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 88))]) {
-                            ForEach(1...count, id: \.self) { n in
-                                Button {
-                                    previews = false
-                                    jump(n)
-                                } label: {
-                                    VStack {
-                                        PreviewTile(number: n, fetch: fetch).frame(height: 114)
-                                        Text(String(n)).foregroundStyle(n == page ? Color.gold : .secondary)
+                NavigationStack {
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 10)], spacing: 10) {
+                                ForEach(1...count, id: \.self) { n in
+                                    let selected = n == page
+                                    Button {
+                                        previews = false
+                                        jump(n)
+                                    } label: {
+                                        VStack(spacing: 6) {
+                                            PreviewTile(number: n, fetch: fetch)
+                                                .frame(height: 114)
+                                                .frame(maxWidth: .infinity)
+                                                .background(Color.paper, in: RoundedRectangle(cornerRadius: 8))
+                                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                            Text(String(n))
+                                                .font(.caption.monospacedDigit().weight(selected ? .semibold : .regular))
+                                                .foregroundStyle(selected ? Color.gold : .secondary)
+                                        }
+                                        .padding(6)
+                                        .background(Color.panel, in: RoundedRectangle(cornerRadius: 12))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 12).stroke(
+                                                selected ? Color.gold : Color.secondary.opacity(0.18),
+                                                lineWidth: selected ? 1.5 : 1
+                                            )
+                                        )
                                     }
-                                }.id(n)
+                                    .buttonStyle(.plain)
+                                    .id(n)
+                                }
                             }
-                        }.padding()
-                    }.onAppear { proxy.scrollTo(page, anchor: .center) }
+                            .padding(16)
+                        }
+                        .background(Color.paper)
+                        .onAppear { proxy.scrollTo(page, anchor: .center) }
+                    }
+                    .navigationTitle(tr("缩略图"))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        Button(tr("关闭")) { previews = false }
+                    }
                 }
             }
     }

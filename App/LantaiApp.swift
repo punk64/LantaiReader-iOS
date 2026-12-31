@@ -354,8 +354,16 @@ struct LoginView: View {
                     Menu {
                         AppearanceMenu()
                     } label: {
-                        Label(tr("语言"), systemImage: "globe").font(.caption)
-                    }.buttonStyle(.bordered).accessibilityIdentifier("login.language")
+                        Label(tr("语言"), systemImage: "globe")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(Color.gold)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(Color.panel, in: Capsule())
+                            .overlay(Capsule().stroke(Color.secondary.opacity(0.24)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("login.language")
                 }
                 VStack(spacing: 10) {
                     Image(systemName: "books.vertical.fill").font(.largeTitle).foregroundStyle(Color.gold)
@@ -385,7 +393,7 @@ struct LoginView: View {
                                         Text(server.name).lineLimit(1).padding(.horizontal, 12).padding(
                                             .vertical, 8
                                         )
-                                        .foregroundStyle(selected ? Color.white : Color.secondary)
+                                        .foregroundStyle(selected ? Color(uiColor: .systemBackground) : Color.secondary)
                                         .background(selected ? Color.gold : Color.panel, in: Capsule())
                                     }.accessibilityAddTraits(selected ? .isSelected : [])
                                 }
