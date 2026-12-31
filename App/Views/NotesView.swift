@@ -98,6 +98,8 @@ struct NotesView: View {
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.secondary.opacity(0.18)))
             }
             .padding(16)
+            .frame(maxWidth: 720, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(Color.paper)
         .navigationTitle(tr("批注与书签"))

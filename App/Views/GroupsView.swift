@@ -157,6 +157,8 @@ struct GroupsView: View {
                 }
             }
             .padding(16)
+            .frame(maxWidth: 820, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(Color.paper)
         .navigationTitle(kind.title)
@@ -373,6 +375,8 @@ struct Volumes: View {
                 }
             }
             .padding(16)
+            .frame(maxWidth: 820, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(Color.paper)
         .fullScreenCover(item: $directLaunch, onDismiss: { Task { await load() } }) { target in

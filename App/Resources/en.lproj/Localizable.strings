@@ -202,6 +202,7 @@
 "服务器会替换整个成员列表，其他管理员同时编辑可能丢失变更。" = "The server replaces all members. Concurrent edits may be lost.";
 "服务器别名（可选）" = "Server alias (optional)";
 "服务器地址" = "Server address";
+"客户端发布页" = "Client releases";
 "服务端发布页" = "Server releases";
 "朗读" = "Read aloud";
 "朗读设置" = "Speech";

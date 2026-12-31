@@ -366,9 +366,12 @@ struct LoginView: View {
                     .accessibilityIdentifier("login.language")
                 }
                 VStack(spacing: 10) {
-                    Image(systemName: "books.vertical.fill").font(.largeTitle).foregroundStyle(Color.gold)
-                        .frame(width: 54, height: 54).background(
-                            Color.panel, in: RoundedRectangle(cornerRadius: 14))
+                    Image("BrandLogo")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 56, height: 56)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.gold.opacity(0.4)))
                     Text(tr("兰台阅读")).font(.system(size: 26, weight: .semibold, design: .serif))
                     Text(tr("连接你自己的兰台服务器")).font(.subheadline).foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity).padding(.vertical, 16)
@@ -460,7 +463,7 @@ struct LoginView: View {
                 DeviceEntry()
                 Text(tr("使用 HTTPS。连接内网时请允许局域网访问。断网重启后仅显示上次登录账号已缓存的书。")).font(.footnote).foregroundStyle(
                     .secondary)
-            }.disabled(login.busy).padding(20).frame(maxWidth: 480)
+            }.disabled(login.busy).padding(20).frame(maxWidth: 480).frame(maxWidth: .infinity)
         }.background(Color.paper)
     }
 }

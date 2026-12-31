@@ -308,6 +308,8 @@ struct ServerPanel: View {
                     }
                 }
                 .padding(16)
+                .frame(maxWidth: 720, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
             .background(Color.paper)
             .disabled(testing)

@@ -228,6 +228,8 @@ struct StorageView: View {
                 SyncPanel(account: account)
             }
             .padding(16)
+            .frame(maxWidth: 720, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(Color.paper)
         .navigationTitle(tr("下载与存储"))

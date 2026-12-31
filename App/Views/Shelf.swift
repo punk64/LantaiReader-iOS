@@ -233,8 +233,9 @@ private struct ShelfTab: View {
                             Text(tr("同步与离线")).font(.system(size: 17, weight: .semibold))
                             SyncPanel(account: account) { await reload() }
                         }
-                    }.frame(maxWidth: .infinity, alignment: .leading).padding(16)
+                    }.frame(maxWidth: query.tab == 1 ? .infinity : 820, alignment: .leading).padding(16)
                         .padding(.bottom, query.tab == 1 ? 24 : 0)
+                        .frame(maxWidth: .infinity)
                 }.accessibilityHidden(!visible)
                 .refreshable {
                     refresh += 1
@@ -339,10 +340,11 @@ private struct ShelfTab: View {
                 switch query.tab {
                 case 0:
                     HStack(spacing: 10) {
-                        Image(systemName: "books.vertical.fill")
-                            .font(.system(size: 17))
+                        Image("BrandLogo")
+                            .resizable()
+                            .scaledToFill()
                             .frame(width: 34, height: 34)
-                            .background(Color.panel, in: RoundedRectangle(cornerRadius: 9))
+                            .clipShape(RoundedRectangle(cornerRadius: 9))
                             .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.gold.opacity(0.35)))
                         VStack(alignment: .leading, spacing: 1) {
                             Text(tr("兰台阅读"))
@@ -498,7 +500,7 @@ private struct ShelfTab: View {
                     }
                     mineDivider
                 }
-                mineRow {
+                mineRow(tint: .red) {
                     Button(tr("退出登录"), role: .destructive) { confirm = true }
                         .confirmationDialog(tr("退出登录？"), isPresented: $confirm) {
                             Button(tr("退出登录"), role: .destructive) { login.logout() }
@@ -512,11 +514,11 @@ private struct ShelfTab: View {
         Divider().opacity(0.45).padding(.leading, 14)
     }
 
-    private func mineRow<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    private func mineRow<Content: View>(tint: Color = .primary, @ViewBuilder content: () -> Content) -> some View {
         content()
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .padding(.horizontal, 14)
-            .foregroundStyle(.primary)
+            .foregroundStyle(tint)
     }
 
     private func mineNavRow<Content: View>(@ViewBuilder content: () -> Content) -> some View {

@@ -50,6 +50,9 @@ struct BottomTabs: View {
         .padding(6).frame(height: 64).background(Color.panel)
         .clipShape(RoundedRectangle(cornerRadius: 30))
         .overlay(RoundedRectangle(cornerRadius: 30).stroke(Color.secondary.opacity(0.28)))
-        .shadow(color: .black.opacity(0.12), radius: 8).padding([.horizontal, .bottom], 12)
+        .shadow(color: .black.opacity(0.12), radius: 8)
+        .frame(maxWidth: 520)
+        .padding([.horizontal, .bottom], 12)
+        .frame(maxWidth: .infinity)
     }
 }

@@ -97,6 +97,8 @@ struct PlatformPreferences: View {
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.secondary.opacity(0.18)))
             }
             .padding(16)
+            .frame(maxWidth: 720, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(Color.paper)
         .navigationTitle(tr("阅读偏好"))
@@ -152,6 +154,19 @@ struct ReleasePanel: View {
                         Button(tr("关闭"), role: .cancel) {}
                     } message: {
                         Text("iOS · " + installed + "\n" + tr("本地开发构建。仅检查自行配置的 HTTPS 更新源。"))
+                    }
+                    Divider().opacity(0.45).padding(.leading, 14)
+                    Link(destination: URL(string: "https://github.com/punk64/LantaiReader-iOS/releases")!) {
+                        HStack {
+                            Text(tr("客户端发布页")).foregroundStyle(Color.gold)
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 46)
+                        .padding(.horizontal, 14)
+                        .contentShape(Rectangle())
                     }
                     Divider().opacity(0.45).padding(.leading, 14)
                     Link(destination: URL(string: "https://github.com/punk64/Lantai/releases")!) {
@@ -232,6 +247,8 @@ struct ReleasePanel: View {
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.secondary.opacity(0.18)))
             }
             .padding(16)
+            .frame(maxWidth: 720, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(Color.paper)
         .onAppear { address = source }
