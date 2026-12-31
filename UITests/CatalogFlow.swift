@@ -149,7 +149,12 @@ final class CatalogFlow: XCTestCase {
         tap("确认")
         wait(complete, until: NSPredicate(format: "enabled == true AND hittable == true"))
         XCTAssertFalse(reset.isEnabled)
-        app.navigationBars.buttons.firstMatch.tap()
+        let back = app.buttons["BackButton"].firstMatch
+        if back.exists {
+            back.tap()
+        } else {
+            app.navigationBars.buttons.firstMatch.tap()
+        }
         XCTAssertTrue(result.waitForExistence(timeout: 10))
         XCTAssertEqual(input.value as? String, "SyntheticP")
         XCTAssertEqual(result.frame.minY, y, accuracy: 2)
@@ -262,7 +267,7 @@ final class CatalogFlow: XCTestCase {
         for i in 0..<3 { XCTAssertEqual(Int(bytes[i]), expected[i], accuracy: 18) }
     }
 
-    private func checkStripe(_ frame: CGRect, at x: CGFloat) throws {
+    private func checkStripe(_ frame: CGRect, at x: CGFloat, halfWidth: CGFloat = 0.03) throws {
         let shot = XCUIScreen.main.screenshot().image
         let source = try XCTUnwrap(shot.cgImage)
         let scale = CGFloat(source.width) / app.frame.width
@@ -278,7 +283,7 @@ final class CatalogFlow: XCTestCase {
         }
         let white = (0..<row.width).filter { pixels[$0 * 4] > 230 && pixels[$0 * 4 + 1] > 230 }
         XCTAssertGreaterThan(white.count, row.width / 50)
-        XCTAssertEqual(CGFloat(try XCTUnwrap(white.first)) / CGFloat(row.width), x - 0.03, accuracy: 0.06)
+        XCTAssertEqual(CGFloat(try XCTUnwrap(white.first)) / CGFloat(row.width), x - halfWidth, accuracy: 0.06)
     }
 
     func testComicPinchLastSpreadBookmarkAndReopen() throws {
@@ -298,14 +303,30 @@ final class CatalogFlow: XCTestCase {
         page(1)
         checkColor(1)
         let frame = image.frame
-        for (x, expected) in [(0.4, 7), (0.92, 33), (0.08, 0)] {
+        let scroll = app.scrollViews.containing(.image, identifier: "comic.image.1").firstMatch
+        let viewportFrame = scroll.exists && scroll.frame.width > 0 ? scroll.frame : frame
+        let ratio = viewportFrame.width / (1.5 * frame.width)
+
+        for x in [0.4, 0.92, 0.08] {
             image.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).press(forDuration: 1.3)
             wait(image, until: NSPredicate(format: "label BEGINSWITH 'inspected.' AND value == %@", "100%"))
             let parts = image.label.split(separator: ".").compactMap { Int($0) }
             XCTAssertEqual(parts.count, 3)
             XCTAssertEqual(try XCTUnwrap(parts.first), 150, accuracy: 2)
-            XCTAssertEqual(try XCTUnwrap(parts.dropFirst().first), expected, accuracy: 2)
-            XCTAssertEqual(try XCTUnwrap(parts.last), 33 - expected, accuracy: 2)
+
+            let expectedLeft: Int
+            let expectedRight: Int
+            if ratio >= 1.0 {
+                let inset = Int((100 * (1 - ratio) / 2).rounded())
+                expectedLeft = inset
+                expectedRight = inset
+            } else {
+                let start = max(0, min(x - ratio / 2, 1 - ratio))
+                expectedLeft = Int((100 * start).rounded())
+                expectedRight = Int((100 * (1 - ratio - start)).rounded())
+            }
+            XCTAssertEqual(try XCTUnwrap(parts.dropFirst().first), expectedLeft, accuracy: 2)
+            XCTAssertEqual(try XCTUnwrap(parts.last), expectedRight, accuracy: 2)
             XCTAssertEqual(image.frame.minX, frame.minX, accuracy: 2)
         }
         image.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
@@ -322,13 +343,27 @@ final class CatalogFlow: XCTestCase {
         wait(image, until: NSPredicate(format: "value != %@ AND value != nil", "100%"))
         let scale = try XCTUnwrap(Int((image.value as? String ?? "").replacingOccurrences(of: "%", with: "")))
         XCTAssertTrue((101...500).contains(scale))
+        let zoomedWidth = CGFloat(scale) / 100 * frame.width
+        let stripeHalfWidth = (5.0 / 320.0) * zoomedWidth / viewportFrame.width
+        func expectedStripe(pannedRight: Bool) -> CGFloat {
+            let originX: CGFloat
+            if zoomedWidth <= viewportFrame.width {
+                originX = (viewportFrame.width - zoomedWidth) / 2
+            } else {
+                originX = pannedRight ? viewportFrame.width - zoomedWidth : 0
+            }
+            let firstStripe = (originX + 0.25 * zoomedWidth) / viewportFrame.width
+            let secondStripe = (originX + 0.75 * zoomedWidth) / viewportFrame.width
+            return firstStripe > 0.04 ? firstStripe : secondStripe
+        }
+
         let viewport = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY))
         let left = viewport.withOffset(CGVector(dx: -0.4 * frame.width, dy: 0))
         let right = viewport.withOffset(CGVector(dx: 0.4 * frame.width, dy: 0))
         right.press(forDuration: 0.05, thenDragTo: left)
-        try checkStripe(frame, at: 1 - CGFloat(scale) / 400)
+        try checkStripe(viewportFrame, at: expectedStripe(pannedRight: true), halfWidth: stripeHalfWidth)
         left.press(forDuration: 0.05, thenDragTo: right)
-        try checkStripe(frame, at: CGFloat(scale) / 400)
+        try checkStripe(viewportFrame, at: expectedStripe(pannedRight: false), halfWidth: stripeHalfWidth)
         page(1)
         XCTAssertFalse(app.staticTexts["reader.ready.2"].waitForExistence(timeout: 1))
         capture("UI-07-06-pinch")

@@ -76,6 +76,8 @@ private struct ShelfTab: View {
     @Namespace private var transition
     @State private var direct: Book?
     @State private var path: [Card] = []
+    @State private var compactHeight = false
+    @State private var wideLayout = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -241,7 +243,11 @@ private struct ShelfTab: View {
                     refresh += 1
                     if query.tab == 1 && query.page != 0 { query.page = 0 } else { await reload() }
                 }
-                if !standalone { BottomTabs(names: names, selection: $selection) }
+                if !standalone { BottomTabs(names: names, selection: $selection, compact: compactHeight) }
+            }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                compactHeight = size.height < 700
+                wideLayout = size.width >= 600
             }
             .overlay(alignment: hand == 1 ? .leading : .trailing) {
                 if hand != 2, query.tab == 1, !account.offline, let results, results.totalPages > 1 {
@@ -664,7 +670,9 @@ private struct ShelfTab: View {
                     }
                 }.font(.caption2).foregroundStyle(Color.gold)
                 HStack(spacing: 14) {
-                    Cover(card: card, account: account).frame(width: 88, height: 124)
+                    let heroCoverWidth: CGFloat = wideLayout ? 100 : 88
+                    let heroCoverHeight: CGFloat = wideLayout ? 140 : 124
+                    Cover(card: card, account: account).frame(width: heroCoverWidth, height: heroCoverHeight)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(card.title).font(.system(size: 19, weight: .semibold, design: .serif)).lineLimit(
                             2)
@@ -926,6 +934,7 @@ struct BookView: View {
     @State private var showSeries = false
     @State private var showReadlists = false
     @State private var showTransfers = false
+    @State private var compactHeight = false
 
     private var current: Card { localCard ?? book?.card ?? card }
     private var stateLabel: String {
@@ -939,7 +948,8 @@ struct BookView: View {
                 Button {
                     zoom = true
                 } label: {
-                    Cover(card: current, account: account).frame(width: 104, height: 146)
+                    Cover(card: current, account: account)
+                        .frame(width: compactHeight ? 86 : 104, height: compactHeight ? 120 : 146)
                 }.buttonStyle(.plain).disabled(account.offline)
                 VStack(alignment: .leading, spacing: 7) {
                     HStack(spacing: 6) {
@@ -977,7 +987,7 @@ struct BookView: View {
                     }
                 }
             }
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            .listRowInsets(EdgeInsets(top: compactHeight ? 4 : 8, leading: 16, bottom: compactHeight ? 4 : 8, trailing: 16))
             .listRowSeparator(.hidden)
             .listRowBackground(Color.paper)
             if showInfo {
@@ -1002,7 +1012,7 @@ struct BookView: View {
                             Label(current.canResetReading ? tr("继续阅读") : tr("开始阅读"), systemImage: "book")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Color(uiColor: .systemBackground))
-                                .frame(maxWidth: .infinity, minHeight: 42)
+                                .frame(maxWidth: .infinity, minHeight: compactHeight ? 38 : 42)
                                 .background(Color.gold, in: RoundedRectangle(cornerRadius: 11))
                         }
                         .buttonStyle(.borderless)
@@ -1013,7 +1023,7 @@ struct BookView: View {
                             Label(tr("隐身阅读"), systemImage: privateReading ? "eye.slash.fill" : "eye.slash")
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(privateReading ? Color.gold : Color.primary)
-                                .frame(minHeight: 42)
+                                .frame(minHeight: compactHeight ? 38 : 42)
                                 .padding(.horizontal, 14)
                                 .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 11))
                                 .overlay(
@@ -1111,6 +1121,7 @@ struct BookView: View {
             }
             Color.clear.frame(height: 12).accessibilityHidden(true)
         }.listStyle(.plain).scrollContentBackground(.hidden).background(Color.paper)
+            .onGeometryChange(for: Bool.self) { $0.size.height < 700 } action: { compactHeight = $0 }
             .environment(\.defaultMinListRowHeight, 36)
             .disabled(marking)
             .navigationTitle(tr("书籍详情"))

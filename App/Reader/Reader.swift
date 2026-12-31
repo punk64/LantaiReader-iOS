@@ -958,6 +958,7 @@ struct Reader: View {
     @State private var editText = ""
     @State private var deleting: Annotation?
     @State private var unmark: Annotation?
+    @State private var fold = FoldGeometry(size: .zero, division: nil)
     let start: Int?
 
     private var stage: GuideStep? {
@@ -1107,7 +1108,8 @@ struct Reader: View {
             }
             ZStack {
                 if let host = model.web {
-                    TextPage(host: host, layout: model.options.text).id(ObjectIdentifier(host))
+                    TextPage(host: host, layout: model.options.text, hingeGap: fold.textColumnGap)
+                        .id(ObjectIdentifier(host))
                 }
                 if !model.selection.isEmpty, let bounds = model.selectionBounds, model.ready,
                     !model.speech.playing, !model.saving, !showDraft {
@@ -1133,6 +1135,7 @@ struct Reader: View {
                     ProgressView()
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.bottom, fold.posture == .tabletop ? max(0, fold.hingeGap + 8) : 0)
                 .guideFocus(stage == .zones || stage == .selection || stage == .gestures)
                 .opacity(model.needsVerification || phase != .active ? 0 : 1)
                 .accessibilityHidden(model.needsVerification || phase != .active)
@@ -1302,6 +1305,8 @@ struct Reader: View {
                 if model.selection.isEmpty { model.tools = false }
             }
             .statusBarHidden(model.options.full || !model.tools)
+            .readerHorizontalBars()
+            .onGeometryChange(for: FoldGeometry.self) { $0.foldGeometry } action: { fold = $0 }
             .sheet(isPresented: $settings) { SettingsPanel(options: model.options, text: model.book.text) }
             .onChange(of: model.options.comic.quality) {
                 if !model.book.text, model.ready, !model.needsVerification, model.conflict == nil {
@@ -1710,6 +1715,7 @@ struct PageSlider: View {
 struct TextPage: UIViewRepresentable {
     let host: ReaderWeb
     let layout: TextLayout
+    var hingeGap: CGFloat = 0
     func makeUIView(context: Context) -> WKWebView {
         let view = host.web ?? host.makeView()
         DispatchQueue.main.async {
@@ -1721,7 +1727,8 @@ struct TextPage: UIViewRepresentable {
     }
     func updateUIView(_ view: WKWebView, context: Context) {
         if !view.isLoading {
-            view.evaluateJavaScript("applyLayout(\(layout.script))")
+            let gap = Int(hingeGap.rounded())
+            view.evaluateJavaScript("setHingeGap(\(gap)); applyLayout(\(layout.script))")
         }
     }
 }

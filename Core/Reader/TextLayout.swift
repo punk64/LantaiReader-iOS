@@ -74,7 +74,7 @@ struct TextLayout: Codable, Equatable {
         }
         const author = document.createElement('style');
         document.head.append(author);
-        let offset = initialOffset, layout, lastQuery='', lastHit=-1;
+        let offset = initialOffset, layout, lastQuery='', lastHit=-1, hingeGap = 0;
         let nodes=[], textLength=0;
         function indexText() {
             const walker=document.createTreeWalker(main,NodeFilter.SHOW_TEXT);
@@ -133,7 +133,7 @@ struct TextLayout: Codable, Equatable {
             main.style.setProperty('--gap',[0.3,0.9,1.5][next.gap]+'em');
             main.style.setProperty('--indent',next.indent?'2em':'0');
             main.style.columnCount=next.columns || 'auto';
-            main.style.columnGap='0px';
+            main.style.columnGap=(next.columns === 2 && hingeGap > 0) ? hingeGap + 'px' : '0px';
             main.style.columnFill='auto';
             main.style.height=next.columns?'calc(100dvh - 34px)':'auto';
             main.style.overflow=next.columns?'hidden':'visible';
@@ -144,6 +144,15 @@ struct TextLayout: Codable, Equatable {
             document.fonts.ready.then(()=>{
                 if(layout===next && main===page && offset===anchor && distance()===y) restore();
             });
+        }
+        function setHingeGap(px) {
+            const next = Math.max(0, Number(px) || 0);
+            if(hingeGap === next) return;
+            hingeGap = next;
+            if(layout) {
+                main.style.columnGap=(layout.columns === 2 && hingeGap > 0) ? hingeGap + 'px' : '0px';
+                restore();
+            }
         }
         function jumpFragment(name) {
             const targets=[...main.querySelectorAll('[data-anchor]')].filter(el=>el.dataset.anchor===name);

@@ -556,6 +556,7 @@ struct ComicCanvas: View {
 
     var body: some View {
         GeometryReader { proxy in
+            let fold = proxy.foldGeometry
             if layout.mode == 2 {
                 ScrollView {
                     LazyVStack(spacing: layout.inset) {
@@ -574,20 +575,48 @@ struct ComicCanvas: View {
                         if let value, value != page { jump(value) }
                     }
                     .onTapGesture { if !zoomed { toggle() } }
+                    .onChange(of: proxy.size) { old, new in
+                        if abs(old.width - new.width) > 40 || abs(old.height - new.height) > 40 {
+                            magnified.removeAll()
+                        }
+                    }
             } else {
                 let first = layout.first(page)
                 let last = layout.mode == 1 && first > 1 ? min(count, first + 1) : first
-                HStack(spacing: layout.inset) {
-                    ForEach(first...last, id: \.self) { n in
-                        ComicTile(
-                            number: n, current: n == page ? image : nil, layout: layout, fetch: fetch,
-                            zoomed: zoom(n))
+                let spread = fold.posture == .bookSpread && first != last
+                Group {
+                    if spread, let left = fold.leftPaneWidth, let right = fold.rightPaneWidth {
+                        HStack(spacing: max(layout.inset, fold.hingeGap)) {
+                            ComicTile(
+                                number: first, current: first == page ? image : nil, layout: layout,
+                                fetch: fetch, zoomed: zoom(first)
+                            )
+                            .frame(width: max(1, left - layout.inset))
+                            ComicTile(
+                                number: last, current: last == page ? image : nil, layout: layout,
+                                fetch: fetch, zoomed: zoom(last)
+                            )
+                            .frame(width: max(1, right - layout.inset))
+                        }
+                    } else {
+                        HStack(spacing: layout.inset) {
+                            ForEach(first...last, id: \.self) { n in
+                                ComicTile(
+                                    number: n, current: n == page ? image : nil, layout: layout, fetch: fetch,
+                                    zoomed: zoom(n))
+                            }
+                        }
                     }
                 }
                 .environment(\.layoutDirection, layout.reverse ? .rightToLeft : .leftToRight)
                 .padding(layout.inset)
                 .offset(x: translation)
                 .contentShape(Rectangle())
+                .onChange(of: proxy.size) { old, new in
+                    if abs(old.width - new.width) > 40 || abs(old.height - new.height) > 40 {
+                        magnified.removeAll()
+                    }
+                }
                 .simultaneousGesture(
                     SpatialTapGesture().onEnded { event in
                         guard !zoomed else { return }

@@ -17,8 +17,16 @@ extension View {
         overlayPreferenceValue(GuideAnchor.self) { anchor in
             if visible, steps.indices.contains(step.wrappedValue) {
                 GeometryReader { area in
+                    let fold = area.foldGeometry
                     let hole = anchor.map { area[$0].insetBy(dx: -5, dy: -5) }
-                    let alignTop = (hole?.midY ?? area.size.height) >= area.size.height / 2
+                    let alignTop: Bool = {
+                        if fold.posture == .tabletop, let d = fold.division {
+                            return (hole?.midY ?? 0) >= d.midY
+                        }
+                        return (hole?.midY ?? area.size.height) >= area.size.height / 2
+                    }()
+                    let cardMaxWidth = min(420, (fold.leftPaneWidth ?? area.size.width) - 20)
+                    let verticalPadding: CGFloat = fold.isCompactHeight ? 8 : 38
                     ZStack(alignment: alignTop ? .top : .bottom) {
                         Path { path in
                             path.addRect(CGRect(origin: .zero, size: area.size))
@@ -33,8 +41,9 @@ extension View {
                                 .position(x: hole.midX, y: hole.midY).allowsHitTesting(false)
                         }
                         GuideCard(steps: steps, step: step, close: close)
-                            .frame(maxWidth: min(420, area.size.width - 20))
-                            .padding(.horizontal, 10).padding(.vertical, area.size.height < 450 ? 8 : 38)
+                            .frame(maxWidth: max(220, cardMaxWidth))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, verticalPadding)
                     }
                 }
             }

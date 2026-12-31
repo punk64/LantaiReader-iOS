@@ -50,6 +50,7 @@ struct DeviceReader: View {
     @State private var requested: DevicePosition?
     @State private var token = UUID()
     @State private var job: Task<Void, Never>?
+    @State private var fold = FoldGeometry(size: .zero, division: nil)
     @Environment(\.scenePhase) private var phase
     var count: Int { document.titles.count }
     var page: Int { item.position.page }
@@ -140,7 +141,8 @@ struct DeviceReader: View {
             }
             ZStack {
                 if let host {
-                    TextPage(host: host, layout: options.text).id(ObjectIdentifier(host))
+                    TextPage(host: host, layout: options.text, hingeGap: fold.textColumnGap)
+                        .id(ObjectIdentifier(host))
                     if !selection.isEmpty, let bounds = selectionBounds, !speech.playing {
                         SelectionPalette(bounds: bounds, canWrite: false, highlight: { _ in },
                                          underline: {}, note: {}, copy: {
@@ -269,6 +271,8 @@ struct DeviceReader: View {
                 if selection.isEmpty { tools = false }
             }
             .statusBarHidden(!minimized && (options.full || !tools))
+            .readerHorizontalBars()
+            .onGeometryChange(for: FoldGeometry.self) { $0.foldGeometry } action: { fold = $0 }
             .onAppear {
                 content = DeviceContent(document)
                 UIApplication.shared.isIdleTimerDisabled = options.awake

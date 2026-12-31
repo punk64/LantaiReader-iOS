@@ -299,6 +299,13 @@ struct SpeechBar: View {
                 let width = min(compact ? 98 : 320, max(1, bounds.size.width - 12))
                 let left = width / 2 + 6
                 let right = max(left, bounds.size.width - left)
+                let barHeight: CGFloat = compact ? 56 : 68
+                let centerX = min(right, max(left, (dockRight ? right : left) + drag.width))
+                let centerY = bounds.foldGeometry.safeCenterY(
+                    preferred: bounds.size.height - 40 + y + drag.height,
+                    cardHeight: barHeight,
+                    clearance: 6
+                )
                 VStack(spacing: 5) {
                     if !compact {
                         Text(speech.title).font(.caption).lineLimit(1)
@@ -353,14 +360,14 @@ struct SpeechBar: View {
                     }.font(.subheadline).lineLimit(1).minimumScaleFactor(0.7)
                 }
                     .padding(.horizontal, 10)
-                    .frame(width: width, height: compact ? 56 : 68)
+                    .frame(width: width, height: barHeight)
                     .background(Color.panel, in: Capsule())
                     .overlay(Capsule().stroke(Color.gold.opacity(0.32)))
                     .shadow(radius: 5)
-                    .position(
-                        x: min(right, max(left, (dockRight ? right : left) + drag.width)),
-                        y: min(max(38, bounds.size.height - 40 + y + drag.height), bounds.size.height - 38)
-                    )
+                    .position(x: centerX, y: centerY)
+                    .onChange(of: bounds.size.height) { _, height in
+                        y = min(0, max(78 - Double(height), y))
+                    }
                     .simultaneousGesture(
                         DragGesture(coordinateSpace: .named("speechArea")).updating($drag) { value, state, _ in
                             state = value.translation
@@ -370,163 +377,178 @@ struct SpeechBar: View {
                         }
                     )
                     .sheet(isPresented: $expanded) {
-                        NavigationStack {
-                            ScrollView {
-                                VStack(alignment: .leading, spacing: 14) {
-                                    if let current = speech.queue, current.ranges.count > 1 {
-                                        VStack(alignment: .leading, spacing: 8) {
-                                            HStack {
-                                                Text(tr("句子位置"))
-                                                    .font(.caption)
-                                                    .foregroundStyle(.secondary)
-                                                Spacer()
-                                                Text("\(current.index + 1) / \(current.ranges.count)")
-                                                    .font(.caption.monospacedDigit())
-                                                    .foregroundStyle(.secondary)
-                                            }
-                                            Slider(
-                                                value: Binding(
-                                                    get: { Double(current.index) },
-                                                    set: { speech.seek(Int($0)) }
-                                                ),
-                                                in: 0...Double(current.ranges.count - 1),
-                                                step: 1
-                                            )
-                                            .tint(Color.gold)
-                                            .accessibilityLabel(tr("句子位置"))
-                                        }
-                                        .padding(14)
-                                        .background(Color.panel, in: RoundedRectangle(cornerRadius: 16))
-                                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.secondary.opacity(0.18)))
-                                    }
-
-                                    VStack(alignment: .leading, spacing: 12) {
-                                        VStack(alignment: .leading, spacing: 6) {
-                                            Text(tr("语气")).font(.caption).foregroundStyle(.secondary)
-                                            HarmonyChoiceBar(
-                                                items: Prosody.Style.allCases.map { ($0, $0.name) },
-                                                selection: Binding(
-                                                    get: { speech.settings.style ?? .plain },
-                                                    set: { speech.settings.style = $0 }
-                                                )
-                                            )
-                                        }
-                                        VStack(alignment: .leading, spacing: 6) {
-                                            Text(tr("语速")).font(.caption).foregroundStyle(.secondary)
-                                            HarmonyChoiceBar(
-                                                items: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0].map { rate in
-                                                    (rate, rate.formatted(.number.locale(AppWords.locale)) + "×")
-                                                },
-                                                selection: $speech.settings.rate,
-                                                scrollable: true
-                                            )
-                                        }
-                                        VStack(alignment: .leading, spacing: 6) {
-                                            HStack {
-                                                Text(tr("音调")).font(.caption).foregroundStyle(.secondary)
-                                                Spacer()
-                                                Text(speech.settings.pitch.formatted(.number.precision(.fractionLength(2))))
-                                                    .font(.caption.monospacedDigit())
-                                                    .foregroundStyle(.secondary)
-                                            }
-                                            HarmonyChoiceBar(
-                                                items: [(0.9, tr("低")), (1.0, tr("标准")), (1.1, tr("高"))],
-                                                selection: $speech.settings.pitch
-                                            )
-                                            Slider(value: $speech.settings.pitch, in: 0.5...2)
-                                                .tint(Color.gold)
-                                        }
-                                        VStack(alignment: .leading, spacing: 6) {
-                                            HStack {
-                                                Text(tr("句间停顿")).font(.caption).foregroundStyle(.secondary)
-                                                Spacer()
-                                                Text(speech.settings.gap.formatted(.number.precision(.fractionLength(2))))
-                                                    .font(.caption.monospacedDigit())
-                                                    .foregroundStyle(.secondary)
-                                            }
-                                            Slider(value: $speech.settings.gap, in: 0...1.2)
-                                                .tint(Color.gold)
-                                        }
-                                        Divider().opacity(0.45)
-                                        Toggle(tr("自动语气"), isOn: $speech.settings.automatic)
-                                            .tint(Color.gold)
-                                        if speech.settings.automatic {
-                                            VStack(alignment: .leading, spacing: 6) {
-                                                HStack {
-                                                    Text(tr("强调")).font(.caption).foregroundStyle(.secondary)
-                                                    Spacer()
-                                                    Text(speech.settings.emphasis.formatted(.number.precision(.fractionLength(2))))
-                                                        .font(.caption.monospacedDigit())
-                                                        .foregroundStyle(.secondary)
-                                                }
-                                                Slider(value: $speech.settings.emphasis, in: 0...1)
-                                                    .tint(Color.gold)
-                                            }
-                                        }
-                                    }
-                                    .padding(14)
-                                    .background(Color.panel, in: RoundedRectangle(cornerRadius: 16))
-                                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.secondary.opacity(0.18)))
-
-                                    VStack(alignment: .leading, spacing: 10) {
-                                        HStack {
-                                            Text(tr("音色"))
-                                                .font(.subheadline)
-                                            Spacer()
-                                            Picker(tr("音色"), selection: $speech.settings.voice) {
-                                                Text(tr("系统")).tag("")
-                                                ForEach(voices, id: \.identifier) { voice in
-                                                    Text(voice.name + " · " + voice.language).tag(voice.identifier)
-                                                }
-                                            }
-                                            .pickerStyle(.menu)
-                                            .tint(Color.gold)
-                                        }
-                                        .padding(12)
-                                        .background(Color.paper, in: RoundedRectangle(cornerRadius: 10))
-                                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.18)))
-                                        if voices.isEmpty {
-                                            Button(tr("重试")) {
-                                                voices = AVSpeechSynthesisVoice.speechVoices()
-                                            }
-                                            .buttonStyle(.bordered)
-                                            .font(.caption)
-                                        }
-                                        Divider().opacity(0.45)
-                                        Menu {
-                                            ForEach([15, 30, 60], id: \.self) { minutes in
-                                                Button(tr("# 分钟", minutes)) { speech.sleepAfter(minutes) }
-                                            }
-                                            Button(tr("取消定时")) { speech.sleepAfter(0) }
-                                        } label: {
-                                            HStack {
-                                                Text(tr("定时"))
-                                                    .font(.subheadline)
-                                                    .foregroundStyle(Color(uiColor: .label))
-                                                Spacer()
-                                                Image(systemName: "chevron.up.chevron.down")
-                                                    .font(.caption2)
-                                                    .foregroundStyle(.secondary)
-                                            }
-                                            .padding(12)
-                                            .background(Color.paper, in: RoundedRectangle(cornerRadius: 10))
-                                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.18)))
-                                        }
-                                    }
-                                    .padding(14)
-                                    .background(Color.panel, in: RoundedRectangle(cornerRadius: 16))
-                                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.secondary.opacity(0.18)))
-                                }
-                                .padding(16)
-                            }
-                            .background(Color.paper)
-                            .navigationTitle(tr("朗读设置"))
-                            .toolbar { Button(tr("完成")) { expanded = false } }
-                            .onAppear { voices = AVSpeechSynthesisVoice.speechVoices() }
-                        }
+                        settingsSheet
                     }
             }
         }.coordinateSpace(name: "speechArea")
+    }
+
+    private var settingsSheet: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if let current = speech.queue, current.ranges.count > 1 {
+                        progressCard(current)
+                    }
+                    prosodyCard
+                    voiceCard
+                }
+                .padding(16)
+            }
+            .background(Color.paper)
+            .navigationTitle(tr("朗读设置"))
+            .toolbar { Button(tr("完成")) { expanded = false } }
+            .onAppear { voices = AVSpeechSynthesisVoice.speechVoices() }
+        }
+    }
+
+    private func progressCard(_ current: Narration) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(tr("句子位置"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text("\(current.index + 1) / \(current.ranges.count)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            Slider(
+                value: Binding(
+                    get: { Double(current.index) },
+                    set: { speech.seek(Int($0)) }
+                ),
+                in: 0...Double(current.ranges.count - 1),
+                step: 1
+            )
+            .tint(Color.gold)
+            .accessibilityLabel(tr("句子位置"))
+        }
+        .padding(14)
+        .background(Color.panel, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.secondary.opacity(0.18)))
+    }
+
+    private var prosodyCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(tr("语气")).font(.caption).foregroundStyle(.secondary)
+                HarmonyChoiceBar(
+                    items: Prosody.Style.allCases.map { ($0, $0.name) },
+                    selection: Binding(
+                        get: { speech.settings.style ?? .plain },
+                        set: { speech.settings.style = $0 }
+                    )
+                )
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(tr("语速")).font(.caption).foregroundStyle(.secondary)
+                HarmonyChoiceBar(
+                    items: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0].map { rate in
+                        (rate, rate.formatted(.number.locale(AppWords.locale)) + "×")
+                    },
+                    selection: $speech.settings.rate,
+                    scrollable: true
+                )
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(tr("音调")).font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    Text(speech.settings.pitch.formatted(.number.precision(.fractionLength(2))))
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                HarmonyChoiceBar(
+                    items: [(0.9, tr("低")), (1.0, tr("标准")), (1.1, tr("高"))],
+                    selection: $speech.settings.pitch
+                )
+                Slider(value: $speech.settings.pitch, in: 0.5...2)
+                    .tint(Color.gold)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(tr("句间停顿")).font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    Text(speech.settings.gap.formatted(.number.precision(.fractionLength(2))))
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                Slider(value: $speech.settings.gap, in: 0...1.2)
+                    .tint(Color.gold)
+            }
+            Divider().opacity(0.45)
+            Toggle(tr("自动语气"), isOn: $speech.settings.automatic)
+                .tint(Color.gold)
+            if speech.settings.automatic {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text(tr("强调")).font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Text(speech.settings.emphasis.formatted(.number.precision(.fractionLength(2))))
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    Slider(value: $speech.settings.emphasis, in: 0...1)
+                        .tint(Color.gold)
+                }
+            }
+        }
+        .padding(14)
+        .background(Color.panel, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.secondary.opacity(0.18)))
+    }
+
+    private var voiceCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(tr("音色"))
+                    .font(.subheadline)
+                Spacer()
+                Picker(tr("音色"), selection: $speech.settings.voice) {
+                    Text(tr("系统")).tag("")
+                    ForEach(voices, id: \.identifier) { voice in
+                        let title = "\(voice.name) · \(voice.language)"
+                        Text(title).tag(voice.identifier)
+                    }
+                }
+                .pickerStyle(.menu)
+                .tint(Color.gold)
+            }
+            .padding(12)
+            .background(Color.paper, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.18)))
+            if voices.isEmpty {
+                Button(tr("重试")) {
+                    voices = AVSpeechSynthesisVoice.speechVoices()
+                }
+                .buttonStyle(.bordered)
+                .font(.caption)
+            }
+            Divider().opacity(0.45)
+            Menu {
+                ForEach([15, 30, 60], id: \.self) { minutes in
+                    Button(tr("# 分钟", minutes)) { speech.sleepAfter(minutes) }
+                }
+                Button(tr("取消定时")) { speech.sleepAfter(0) }
+            } label: {
+                HStack {
+                    Text(tr("定时"))
+                        .font(.subheadline)
+                        .foregroundStyle(Color(uiColor: .label))
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(12)
+                .background(Color.paper, in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.18)))
+            }
+        }
+        .padding(14)
+        .background(Color.panel, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.secondary.opacity(0.18)))
     }
 }
 
